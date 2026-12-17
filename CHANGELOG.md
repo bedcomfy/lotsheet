@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.58.2 - 2026-12-16
+
+- Archive the original SheetCrate icon, wordmark, combined logo and [four-color palette](brand/sheetcrate/README.md) for future design work. The current app and printed sheets keep their existing appearance.
+
 ## 0.58.1 - 2026-11-19
 
 - Replace the deployed application with a standalone, static unavailable notice that directs visitors to their system administrator or site owner for support.

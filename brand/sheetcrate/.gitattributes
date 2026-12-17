@@ -1,0 +1,2 @@
+# Preserve the original SVG files byte for byte on every platform.
+*.svg -text whitespace=cr-at-eol

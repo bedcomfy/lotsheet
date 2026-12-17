@@ -1,3 +1,11 @@
+# SheetCrate review — 2026-12-16
+
+[sheetcrate.vercel.app](https://sheetcrate.vercel.app) points to the sign-in protected `sheetcrate-review` project. It runs the last full app revision `8a49046` (0.58.0) with its built-in roster and temporary in-memory storage. Review edits can disappear between requests. The review project has no production database connection or integration credentials.
+
+Keep `lotsheet.vercel.app` on the separate unavailable notice. The original application project, now named `sheetcrate`, remains paused. The root `vercel.json` still publishes only the notice. For future app updates, explicitly target the review project with an app build and recheck both URLs.
+
+The [SheetCrate artwork and palette](../brand/sheetcrate/README.md) are archived separately from the running app.
+
 # Unavailable notice — 2026-11-19
 
 The public Vercel addresses serve only `unavailable/index.html`:
