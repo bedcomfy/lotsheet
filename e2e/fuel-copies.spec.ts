@@ -24,7 +24,11 @@ async function grid(page: Page, id: string) {
       paper: [origin.width, origin.height],
       table: box(paper.querySelector("table")!),
       cells: rows.slice(1).flatMap((row) => [...row.children].map(box)),
-      buses: [...paper.querySelectorAll("[data-bus], .fuelt__busnum")].map((bus) => bus.getAttribute("data-bus") || bus.textContent),
+      buses: [0, 3, 6, 9].flatMap(column => rows.slice(2).flatMap(row => {
+        const cell = row.children[column];
+        const bus = cell.getAttribute("data-bus") || cell.querySelector(".fuelt__busnum")?.textContent;
+        return bus ? [bus] : [];
+      })),
       bodyText: rows.slice(1).map((row) => row.textContent),
     };
   });
@@ -35,12 +39,12 @@ async function centeredCustomHeader(page: Page) {
     const page = paper.getBoundingClientRect();
     const title = paper.querySelector('[data-sheet-title]')!.getBoundingClientRect();
     const titleElement = paper.querySelector<HTMLElement>('[data-sheet-title]')!;
-    const date = paper.querySelector('[data-sheet-date]')!.getBoundingClientRect();
+
     const table = paper.querySelector('table')!.getBoundingClientRect();
     return {
       centerOffset: Math.abs((title.left + title.right) / 2 - (page.left + page.right) / 2),
-      gap: date.left - title.right,
-      rightInset: table.right - date.right,
+      hasDate: !!paper.querySelector("[data-sheet-date]"),
+      rightInset: table.right - title.right,
       titleAlign: getComputedStyle(paper.querySelector('[data-sheet-title]')!).textAlign,
       wrapping: getComputedStyle(titleElement).whiteSpace,
       overflow: titleElement.scrollWidth - titleElement.clientWidth,
@@ -49,25 +53,25 @@ async function centeredCustomHeader(page: Page) {
   });
   expect(bounds.centerOffset).toBeLessThan(1);
   expect(bounds.titleAlign).toBe("center");
-  expect(bounds.gap).toBeGreaterThanOrEqual(8);
+  expect(bounds.hasDate).toBe(false);
   expect(bounds.rightInset).toBeGreaterThanOrEqual(0);
-  expect(bounds.rightInset).toBeLessThan(10);
+  expect(bounds.rightInset).toBeLessThan(90);
   expect(bounds.wrapping).toBe("nowrap");
   expect(bounds.overflow).toBeLessThanOrEqual(1);
   expect(bounds.titleWidth).toBeGreaterThan(480);
 }
 
-test("copies match Fuel geometry and roster on screen and paper without changing Fuel", async ({ page, context }) => {
+test("workbook forms share geometry and include hybrids only on Monthly and Custom", async ({ page, context }) => {
   test.setTimeout(120_000);
   const api = context.request;
-  const savedFuel = { date: "11/10/26", ns: "", start: "", end: "", entries: { "2770": { gals: "44.2", serv: "FX" } } };
-  const savedMonthly = { version: 1, month: "2026-11", entries: { "2770": { date: "11/09", serv: "123456" }, "25538": { date: "11/01", serv: "654321" } } };
+  const savedFuel = { date: "11/10/26", ns: "", start: "", end: "", entries: { "6392": { gals: "44.2", serv: "FX" } } };
+  const savedMonthly = { version: 1, month: "2026-11", entries: { "6392": { date: "11/09", serv: "123456" }, "25538": { date: "11/01", serv: "654321" } } };
   expect((await api.put("/api/state/fuel", { data: { value: savedFuel } })).ok()).toBe(true);
   expect((await api.put("/api/state/monthly-cleaning", { data: { value: savedMonthly } })).ok()).toBe(true);
   // Existing saved cell values stay compatible, but the handwriting form
   // never displays them or exposes inputs for them.
   expect((await api.put("/api/state/custom-sheet", { data: { value: {
-    header: "Old heading", date: "11/10/26", entries: { "2770": { gals: "12.5", serv: "AB" } },
+    header: "Old heading", date: "11/10/26", entries: { "6392": { gals: "12.5", serv: "AB" } },
   } } })).ok()).toBe(true);
 
   for (const media of ["screen", "print"] as const) {
@@ -75,16 +79,20 @@ test("copies match Fuel geometry and roster on screen and paper without changing
     await page.goto("/fuel?print=1&blank=1");
     await page.locator("#print-ready").waitFor({ state: "attached" });
     const original = await grid(page, "fuel");
-    for (const id of ["custom-sheet", "monthly-cleaning"]) {
+    for (const id of ["def", "custom-sheet", "monthly-cleaning"]) {
       await page.goto(`/${id}?print=1&blank=1`);
       await page.locator("#print-ready").waitFor({ state: "attached" });
       const copy = await grid(page, id);
       expect(copy.paper, `${media} ${id} page size`).toEqual(original.paper);
       expect(copy.table, `${media} ${id} table bounds`).toEqual(original.table);
       expect(copy.cells, `${media} ${id} cell bounds`).toEqual(original.cells);
-      expect(copy.buses, `${media} ${id} bus order`).toEqual(original.buses);
+      expect(original.buses).toHaveLength(117);
+      const hybrids = Array.from({ length: 10 }, (_, i) => String(25538 + i));
+      const expected = [...original.buses];
+      if (id !== "def") expected.splice(expected.indexOf("6701"), 0, ...hybrids);
+      expect(copy.buses, `${media} ${id} bus order`).toEqual(expected);
       if (id === "custom-sheet") {
-        expect(copy.bodyText.slice(1)).toEqual(original.bodyText.slice(1));
+        expect(copy.bodyText.at(-1)).toContain("Total: 127");
         await centeredCustomHeader(page);
       }
     }
@@ -94,25 +102,25 @@ test("copies match Fuel geometry and roster on screen and paper without changing
   await expect(page.getByRole("radio", { name: "Custom Sheet", exact: true })).toBeChecked();
   const header = page.getByRole("textbox", { name: "Sheet header", exact: true });
   await header.fill("November Equipment Checks");
-  await page.getByLabel("Custom Sheet date", { exact: true }).fill("2026-11-12");
+  await expect(page.getByLabel("Custom Sheet date", { exact: true })).toHaveCount(0);
   const paper = page.locator('[data-sheet-id="custom-sheet"]');
   await expect(paper.locator("input, textarea, [contenteditable=true]")).toHaveCount(0);
   await expect(paper.getByText("OK", { exact: true })).toHaveCount(4);
   await expect(paper.getByText("N / R", { exact: true })).toHaveCount(4);
   await expect(paper.getByText("12.5", { exact: true })).toHaveCount(0);
   await expect.poll(async () => (await (await api.get("/api/state/custom-sheet")).json()).value).toMatchObject({
-    header: "November Equipment Checks", date: "11/12/26", entries: { "2770": { gals: "12.5", serv: "AB" } },
+    header: "November Equipment Checks", date: "11/10/26", entries: { "6392": { gals: "12.5", serv: "AB" } },
   });
   await page.reload();
   await expect(header).toHaveValue("November Equipment Checks");
-  await expect(page.getByLabel("Custom Sheet date", { exact: true })).toHaveValue("2026-11-12");
+  await expect(paper.locator("[data-sheet-date]")).toHaveCount(0);
   await centeredCustomHeader(page);
 
   await page.getByRole("radio", { name: "Monthly Bus Cleaning", exact: true }).click();
-  await expect(page.getByRole("textbox", { name: "Bus 2770 cleaning date" })).toHaveValue("11/09");
-  await expect(page.getByRole("textbox", { name: "Bus 2770 servicer" })).toHaveValue("123456");
-  await page.getByRole("textbox", { name: "Bus 2770 cleaning date" }).fill("11/10");
-  await expect.poll(async () => (await (await api.get("/api/state/monthly-cleaning")).json()).value.entries["2770"].date).toBe("11/10");
+  await expect(page.getByRole("textbox", { name: "Bus 6392 cleaning date" })).toHaveValue("11/09");
+  await expect(page.getByRole("textbox", { name: "Bus 6392 servicer" })).toHaveValue("123456");
+  await page.getByRole("textbox", { name: "Bus 6392 cleaning date" }).fill("11/10");
+  await expect.poll(async () => (await (await api.get("/api/state/monthly-cleaning")).json()).value.entries["6392"].date).toBe("11/10");
   expect((await (await api.get("/api/state/monthly-cleaning")).json()).value.entries["25538"]).toEqual(savedMonthly.entries["25538"]);
   expect((await (await api.get("/api/state/fuel")).json()).value).toEqual(savedFuel);
 
@@ -136,7 +144,7 @@ test("copies match Fuel geometry and roster on screen and paper without changing
           expect(text).not.toContain("11/12/26");
         } else {
           expect(text).toContain("November Equipment Checks");
-          expect(text).toContain("11/12/26");
+          expect(text).not.toContain("DATE:");
         }
       }
       if (id === "monthly-cleaning" && !blank) {
@@ -148,18 +156,18 @@ test("copies match Fuel geometry and roster on screen and paper without changing
     }
   }
 
-  for (const [bus, flags] of [["2770", ["inspection"]], ["2771", ["retorque"]], ["2772", ["hold", "cards"]]] as const) {
+  for (const [bus, flags] of [["6392", ["inspection"]], ["6393", ["retorque"]], ["6394", ["hold", "cards"]]] as const) {
     expect((await api.post("/api/flags", { data: { bus, flags } })).ok()).toBe(true);
   }
   await page.goto("/other?tab=custom-sheet");
-  for (const bus of ["2770", "2771", "2772"]) {
+  for (const bus of ["6392", "6393", "6394"]) {
     await expect(paper.locator(`[data-bus="${bus}"]`)).toHaveText(bus);
     await expect(paper.locator(`[data-bus="${bus}"]`)).not.toHaveCSS("background-color", "rgb(255, 224, 102)");
   }
   const flaggedPdf = await api.get("/api/pdf?path=/custom-sheet", { timeout: 90_000 });
   expect(flaggedPdf.ok()).toBe(true);
   await writeFile("test-results/fuel-copies/custom-no-flags.pdf", await flaggedPdf.body());
-  expect((await (await api.get("/api/flags")).json()).flags["2770"].flags).toEqual(["inspection"]);
+  expect((await (await api.get("/api/flags")).json()).flags["6392"].flags).toEqual(["inspection"]);
 
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(header).toBeVisible();
@@ -181,6 +189,7 @@ test("copies match Fuel geometry and roster on screen and paper without changing
 
 test("long custom headings fit one line without moving the bus grid", async ({ page, context }) => {
   const header = "Northwest garage special equipment checks and follow-up work for the November service review";
+  await context.request.put("/api/state/custom-sheet", { data: { value: { header: "November Equipment Checks" } } });
   await page.goto("/custom-sheet");
   await expect(page.getByRole("textbox", { name: "Sheet header", exact: true })).toHaveValue("November Equipment Checks");
   const baseline = new Map<string, Awaited<ReturnType<typeof grid>>>();

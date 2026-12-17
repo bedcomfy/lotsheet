@@ -24,7 +24,7 @@ import { useBusMasterList, useEmployees, useFlags, useLotSheet } from "../lib/qu
 import { useQueryClient } from "@tanstack/react-query";
 import type { FlagEntry, FlagMap, LotKey, TurnoverData } from "../lib/types";
 import { ActionMenu, Button, ConfirmDialog, Toolbar, ToolbarGroup } from "../ui";
-import { PaperViewport, SheetRevision } from "../sheets/core";
+import { PaperViewport } from "../sheets/core";
 import { LEGAL_PORTRAIT } from "../sheets/core/profiles";
 import chromeStyles from "./SheetChrome.module.css";
 import styles from "./TurnoverSheet.module.css";
@@ -770,8 +770,6 @@ export default function TurnoverSheet() {
 
   return (
     <div className={chromeStyles.page}>
-      <style dangerouslySetInnerHTML={{ __html: "@page { size: legal portrait; margin: 0; }" }} />
-
       <Toolbar className={`${chromeStyles.toolbar} no-print`}>
         <DatePickerField
           className={chromeStyles.date}
@@ -846,12 +844,7 @@ export default function TurnoverSheet() {
               <col style={{ width: "8.1%" }} />
             </colgroup>
             <tbody>
-              {/* Title (top-right) */}
-              <tr className="turnt__band">
-                <td colSpan={5} />
-                <td colSpan={4} className="turnt__brand">SHIFT TURNOVER</td>
-              </tr>
-              {/* Foreman (left) + shift selector (right, spans 2 rows) */}
+              {/* Match the two header rows in the Legal workbook form. */}
               <tr className="turnt__band">
                 <td colSpan={3} className="turnt__field">
                   <div className="turnt__fline">
@@ -861,18 +854,8 @@ export default function TurnoverSheet() {
                 </td>
                 <td />
                 <td />
-                <td colSpan={4} rowSpan={2} className="turnt__shiftpick">
-                  {SHIFTS.map(([id, lbl], i) => (
-                    <span key={id}>
-                      {i > 0 && <span className="turnt__shiftsep">|</span>}
-                      <button type="button" className={`turnt__shiftopt ${data.shift === id ? "is-on" : ""}`} onClick={() => setShift(id)}>
-                        {lbl}
-                      </button>
-                    </span>
-                  ))}
-                </td>
+                <td colSpan={4} className="turnt__brand">SHIFT TURNOVER</td>
               </tr>
-              {/* Date (left) — three blanks like the original */}
               <tr className="turnt__band turnt__band--date">
                 <td colSpan={3} className="turnt__field">
                   <div className="turnt__fline">
@@ -886,6 +869,16 @@ export default function TurnoverSheet() {
                 </td>
                 <td />
                 <td />
+                <td colSpan={4} className="turnt__shiftpick">
+                  {SHIFTS.map(([id, lbl], i) => (
+                    <span key={id}>
+                      {i > 0 && <span className="turnt__shiftsep">|</span>}
+                      <button type="button" className={`turnt__shiftopt ${data.shift === id ? "is-on" : ""}`} onClick={() => setShift(id)}>
+                        {lbl}
+                      </button>
+                    </span>
+                  ))}
+                </td>
               </tr>
               {/* Breathing room between the date line and the grid. */}
               <tr className="turnt__band turnt__band--gap">
@@ -971,7 +964,6 @@ export default function TurnoverSheet() {
               })}
             </tbody>
           </table>
-          <SheetRevision sheetId="turnover" className="turnt__revision" />
         </div>
       </PaperViewport>
 

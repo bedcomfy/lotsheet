@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
 
 const root = new URL("../", import.meta.url);
-const config = JSON.parse(await readFile(new URL("vercel.json", root), "utf8"));
+const config = JSON.parse(await readFile(new URL("deployment/unavailable.json", root), "utf8"));
 const html = await readFile(new URL("unavailable/index.html", root), "utf8");
 assert.deepEqual(await readdir(new URL("unavailable/", root)), ["index.html"], "The published directory must contain only the notice.");
 assert.equal(config.framework, null);

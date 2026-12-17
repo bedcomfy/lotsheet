@@ -1,0 +1,79 @@
+/* The four Northwest forms share one Letter grid. The workbook has a 0.2in
+   page margin plus a narrow blank column on each side of the print area. */
+.page[data-paper-page] {
+  box-sizing: border-box;
+  width: 8.5in;
+  min-width: 8.5in;
+  height: 11in;
+  padding: .2in .34in .28in;
+  font-family: Arial, Helvetica, sans-serif;
+  color: #000;
+  background: white;
+}
+
+.page[data-paper-page] > img {
+  top: .2in;
+  left: .2in;
+  width: 30px;
+}
+
+.page[data-paper-page] table {
+  height: 100%;
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.page[data-paper-page] col { width: calc(100% / 12); }
+.page[data-paper-page] tr:first-child td {
+  height: .76in;
+  padding: 0 4px;
+  font-size: 13pt;
+  text-align: center;
+  vertical-align: middle;
+}
+.page[data-paper-page] tr:first-child td:first-child { padding-left: 4px; }
+.page[data-paper-page] tr:nth-child(2) td { height: .265in; background: #fff; }
+.page[data-paper-page] tr:not(:first-child) td {
+  font-size: var(--ffz, 16px);
+  text-align: center;
+  font-weight: 400;
+}
+.page[data-paper-page] tr:last-child td[colspan] { padding: 0; text-align: center; }
+.page[data-paper-page] :global(.fuelt__name) { font-size: 13pt; }
+.page[data-paper-page] :global(.fuelt__date) { min-width: 1.3in; }
+
+.laneTitle {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  line-height: 1.1;
+}
+.laneTitle :global(.fuelt__ns) { gap: 9px; font-size: 13pt; }
+.laneFields {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  align-items: center;
+}
+.laneFields :global(.fuelt__field) {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  min-width: 0;
+  font-size: 13pt;
+}
+.page[data-paper-page] .laneFields :is(input, :global(.fuelt__date), :global(.fuelt__hin)) {
+  flex: 1;
+  font-size: 12pt;
+  height: 24px;
+  width: 0;
+  min-width: 0;
+  text-align: center;
+  line-height: 23px;
+  padding: 0;
+}
+@media print {
+  .page[data-paper-page] { margin: 0; box-shadow: none; }
+  .page[data-paper-page] input { outline: none; }
+}

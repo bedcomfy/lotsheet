@@ -15,6 +15,58 @@
   display: none;
 }
 
+/* Named pages keep Turnover's Legal setting local even after client-side
+   navigation. Each fixed paper owns its inset so the browser adds no second
+   margin, URL or timestamp. Work orders manage their own flowing pages. */
+@page northwest-letter {
+  size: letter portrait;
+  margin: 0;
+}
+@page northwest-legal {
+  size: legal portrait;
+  margin: 0;
+}
+
+.viewport [data-sheet-id="turnover"] {
+  --turnover-edge: .24in;
+  padding-top: .54in;
+  padding-bottom: .22in;
+  justify-content: flex-end;
+}
+.viewport [data-sheet-id="turnover"] table {
+  height: 100%;
+}
+.viewport [data-sheet-id="turnover"] tbody > tr:first-child > td { height: 39px; }
+.viewport [data-sheet-id="turnover"] tbody > tr:nth-child(2) > td { height: 27px; }
+.viewport [data-sheet-id="turnover"] :global(.turnt__shiftpick) { font-size: 10.5pt; }
+.viewport [data-sheet-id="turnover"] :global(.turnt__datein) { flex: 1 1 0; min-width: 0; }
+
+@media print {
+  .viewport[data-paper-viewport] {
+    overflow: visible;
+    margin: 0;
+    padding: 0;
+    max-height: none;
+    box-shadow: none;
+  }
+  .viewport [data-paper-page][data-paper-profile="letter-portrait"] {
+    page: northwest-letter;
+  }
+  .viewport [data-sheet-id="turnover"] {
+    page: northwest-legal;
+    width: 8.5in;
+    height: 14in;
+    margin: 0;
+  }
+  .viewport [data-paper-page] {
+    break-inside: avoid;
+    box-shadow: none;
+    margin: 0;
+  }
+  .viewport [data-paper-page] + [data-paper-page] { break-before: page; }
+  .viewport [data-paper-page] :is(input, textarea, button):focus { outline: 0; }
+}
+
 @media screen and (max-width: 699px) {
   .viewport[data-fit-mobile="true"] {
     overflow-x: hidden;

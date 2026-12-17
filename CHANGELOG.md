@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.59.0 - 2026-12-16
+
+- Match the Northwest workbook forms and roster order. Fuel and DEF have 117 buses. Monthly Cleaning and Custom include the ten hybrids for 127. Add 6732 to the fleet and keep the Custom heading undated.
+- Use native print layouts with Letter paper, Legal for Turnover, aligned roster grids, separate service pages and a second lot page only when needed. Preserve extra work-order pages for longer entries.
+- Let the PDF renderer authenticate to its own protected Vercel deployment. Keep the previous Lotsheet notice separate and retain manual deployment control.
+
 ## 0.58.3 - 2026-12-16
 
 - Document the protected SheetCrate deployment's connection to the original database, including the shared sheets and saved Northwest parts catalog. Keep temporary storage limited to previews and the former Lotsheet address on its unavailable notice.

@@ -3,7 +3,7 @@
 import { Fragment, useLayoutEffect, useRef, type ReactNode } from "react";
 import { fuelIndicator } from "../../lib/grid";
 import type { FlagMap } from "../../lib/types";
-import { SheetRevision } from "../core";
+import roster from "./RosterPaper.module.css";
 import type { RevisionSheetId } from "../core/revisions";
 import { buildFuelCopyColumns } from "./columns";
 import styles from "./FuelCopyPaper.module.css";
@@ -82,7 +82,7 @@ export function FuelCopyPaper({
   }
 
   return (
-    <div className={styles.page} data-paper-page="" data-paper-profile="letter-portrait" data-sheet-id={sheetId}>
+    <div className={`${styles.page} ${roster.page}`} data-paper-page="" data-paper-profile="letter-portrait" data-sheet-id={sheetId}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img className={styles.logo} src="/logo.png" alt="Pace" />
       <table className={styles.table} aria-label={label}>
@@ -94,10 +94,10 @@ export function FuelCopyPaper({
         <tbody>
           <tr className={styles.header}>
             {centeredHeader ? <td colSpan={12} className={styles.centeredHeader}>
-              <div className={styles.headerLayout}>{heading}{dateField}</div>
+              <div className={styles.headerLayout}>{heading}</div>
             </td> : <>
-              <td colSpan={6}>{heading}</td>
-              <td colSpan={6}>{dateField}</td>
+              <td colSpan={5}>{heading}</td>
+              <td colSpan={7}>{dateField}</td>
             </>}
           </tr>
           <tr className={styles.columnHeaders}>
@@ -110,7 +110,6 @@ export function FuelCopyPaper({
           </tr>)}
         </tbody>
       </table>
-      <SheetRevision sheetId={sheetId} />
     </div>
   );
 }

@@ -154,6 +154,7 @@ const SEED: MasterBus[] = [
       length: "40 feet",
     },
   ),
+  ...mk([6701, 6702, 6703, 6732], { model: "", type: "standard", length: "" }),
   // Named vehicle (tow truck), not in the fleet spreadsheet
   { num: "9690", model: "Tow Truck", type: "tow", length: "", status: "active", name: "JUDI" },
 ];
@@ -161,6 +162,7 @@ const SEED: MasterBus[] = [
 // Seed lane membership from the current Fuel sheet list (active buses only).
 const FUEL_SET = new Set(FUEL_COLUMNS.flat().map(String));
 for (const b of SEED) {
+  if (b.num.startsWith("27") || ["2801", "6381", "6388", "6463", "6497"].includes(b.num)) b.status = "retired";
   const hybrid = isGilligHybridBus(b);
   b.lane = !hybrid && b.status === "active" && FUEL_SET.has(b.num);
   if (hybrid) b.hybridLane = b.status === "active";
@@ -195,6 +197,8 @@ export function busHelpers(master?: BusMaster | null) {
     names,
     // Buses on the Fuel/DEF service lane (active + lane flag).
     laneBuses: () => buses.filter((b) => b.lane && b.status !== "retired").map((b) => b.num),
+    // Monthly and Custom include the active hybrids even outside the fuel lanes.
+    cleaningBuses: () => buses.filter(b => b.status !== "retired" && (b.lane || isGilligHybridBus(b))).map(b => b.num),
     // Farebox still covers both regular service-lane buses and hybrids. The
     // hybrid weekly log replaces only Fuel/DEF, not farebox checks.
     fareboxBuses: () =>

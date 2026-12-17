@@ -29,7 +29,7 @@ export const maxDuration = 60;
 
 const BUILD = "chromium-html-3";
 // Bump when the print layout changes so old cached PDFs are invalidated.
-const PDF_VERSION = "53"; // Turnover: bold titles, no REASON headers, wider date gap
+const PDF_VERSION = "54"; // Northwest workbook forms and print profiles
 
 function signature(data: unknown, maint: boolean): string {
   return pdfSignature(data, maint, PDF_VERSION);
@@ -274,12 +274,14 @@ async function renderPdf(
   snapshot: unknown,
   overrides: { timeOverride?: string; dateOverride?: string; pmFilter?: string; pmQuery?: string }
 ): Promise<Buffer> {
-  const host = req.headers.get("host");
-  const proto =
-    req.headers.get("x-forwarded-proto") ||
-    (host && host.startsWith("localhost") ? "http" : "https");
+  // Vercel's own deployment URL is fixed at deploy time. Never forward
+  // function credentials to an origin chosen by the incoming Host header.
+  const deployment = process.env.VERCEL === "1" ? process.env.VERCEL_URL : undefined;
+  if (process.env.VERCEL === "1" && !deployment) throw new Error("Missing print deployment URL");
+  const origin = deployment ? new URL(`https://${deployment}`).origin : new URL(req.url).origin;
+  const identity = deployment ? req.headers.get("x-vercel-oidc-token") : null;
   const pageUrl =
-    `${proto}://${host}${path}?print=1&maint=${maint ? "1" : "0"}` +
+    `${origin}${path}?print=1&maint=${maint ? "1" : "0"}` +
     (fz ? `&fz=${fz}` : "") +
     (blank ? "&blank=1" : "") +
     (variant ? `&variant=${variant}` : "") +
@@ -292,37 +294,41 @@ async function renderPdf(
   // couple of times with a short backoff so a cold print doesn't just error out.
   let lastErr: unknown;
   for (let attempt = 0; attempt < 3; attempt++) {
-    let page: any;
+    let context: any;
     try {
       const browser = await getBrowser();
-      page = await browser.newPage();
+      context = await browser.createBrowserContext();
+      const page = await context.newPage();
       const snapshotResponses = printSnapshotResponses(path, snapshot);
-      if (snapshotResponses.size) {
-        await page.setRequestInterception(true);
-        page.on("request", (request: any) => {
-          if (request.method() !== "GET") {
-            request.continue();
-            return;
-          }
-          const pathname = new URL(request.url()).pathname;
-          if (!snapshotResponses.has(pathname)) {
-            request.continue();
-            return;
-          }
-          request.respond({
+      await page.setRequestInterception(true);
+      page.on("request", (request: any) => {
+        const target = new URL(request.url());
+        if (target.origin !== origin || request.method() !== "GET") {
+          return request.abort();
+        }
+        if (snapshotResponses.has(target.pathname)) {
+          return request.respond({
             status: 200,
             contentType: "application/json",
-            body: JSON.stringify(snapshotResponses.get(pathname)),
+            body: JSON.stringify(snapshotResponses.get(target.pathname)),
           });
-        });
-      }
+        }
+        // Authenticate only this renderer and its same-deployment assets.
+        // Neither the user's session nor a persistent share link is needed.
+        return identity ? request.continue({
+          headers: { ...request.headers(), "x-vercel-trusted-oidc-idp-token": identity },
+        }) : request.continue();
+      });
       // The site gate (proxy.ts) would otherwise hand this headless browser the
       // decoy page. Give it the same unlock cookie a crew browser holds.
       await page.setCookie({ name: GATE_COOKIE, value: await gateToken(), url: pageUrl });
       // Don't wait for full network idle — a sheet may keep a background request
       // alive. The page exposes #print-ready once its data is loaded, which is the
       // real "safe to snapshot" signal.
-      await page.goto(pageUrl, { waitUntil: "domcontentloaded", timeout: 45000 });
+      const response = await page.goto(pageUrl, { waitUntil: "domcontentloaded", timeout: 45000 });
+      if (!response?.ok() || new URL(page.url()).origin !== origin) {
+        throw new Error(`Print page unavailable (${response?.status() ?? "no response"})`);
+      }
       await page.waitForSelector("#print-ready", { timeout: 20000 });
       // The SheetKit readiness contract includes fonts and decoded images. A
       // mounted DOM alone is not enough: otherwise a cold logo/font can produce
@@ -362,7 +368,7 @@ async function renderPdf(
       await new Promise((r) => setTimeout(r, 500 * (attempt + 1)));
     } finally {
       try {
-        await page?.close();
+        await context?.close();
       } catch {}
     }
   }

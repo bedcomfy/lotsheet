@@ -37,10 +37,12 @@ export default function OtherSheets() {
   return (
     <AppPage className={styles.page}>
       <PageHeader
+        className="no-print"
         title="Other Sheets"
         description="Cleaning and supporting garage forms."
       />
       <TabBar
+        className="no-print"
         label="Other sheets"
         selectedKey={selected}
         onSelectionChange={selectTab}

@@ -16,7 +16,10 @@ export function WorkOrderPaper({ data, blank = false, preview = false }: {
     {data.employees.map((employee) => {
       const operations = data.operations.filter((operation) => operation.assignedTo.includes(employee.id));
       const parts = data.parts[employee.id] || [];
-      const partRows = Array.from({ length: Math.max(blank ? 1 : 5, parts.length) }, (_, i) => parts[i]);
+      // The workbook leaves five lines in both sections. Extra entries flow
+      // onto continuation pages without scaling the type or dropping rows.
+      const useTemplate = blank || !operations.some(op => op.description || op.objectCode || op.num);
+      const partRows = Array.from({ length: Math.max(5, parts.length) }, (_, i) => parts[i]);
       return <article className={styles.employee} data-employee={employee.id} key={employee.id}>
         <header className={styles.brand}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -39,7 +42,7 @@ export function WorkOrderPaper({ data, blank = false, preview = false }: {
         <table className={`${styles.table} ${styles.operations}`} aria-label="Operations">
           <colgroup>{[15, 15, 28, 15, 12, 15].map((width, i) => <col key={i} style={{ width: `${width}%` }} />)}</colgroup>
           <thead>
-            <tr><th>Operation#</th><th>Object Code</th><th>Description</th><th>Date</th><th>Hours</th><th>Activity</th></tr>
+            <tr><th>Operation #</th><th>Object Code</th><th>Description</th><th>Date</th><th>Hours</th><th>Activity</th></tr>
           </thead>
           <tbody>
             {operations.map((operation) => <tr key={operation.id} data-operation={operation.id}>
@@ -48,6 +51,12 @@ export function WorkOrderPaper({ data, blank = false, preview = false }: {
               <td className={styles.lineCell}><div>{operation.hours}</div></td>
               <td className={styles.lineCell}><div>{operation.activity}</div></td>
             </tr>)}
+            {Array.from({ length: useTemplate ? Math.max(0, 5 - operations.length) : 0 }, (_, i) => (
+              <tr key={`line-${i}`}><td /><td /><td /><td />
+                <td className={styles.lineCell}><div /></td>
+                <td className={styles.lineCell}><div /></td>
+              </tr>
+            ))}
           </tbody>
         </table>
         <div className={styles.badge}>

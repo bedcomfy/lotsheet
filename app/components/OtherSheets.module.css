@@ -10,6 +10,7 @@
   .page {
     display: block;
     max-width: none;
+    overflow: visible;
     padding: 0;
     background: white;
   }

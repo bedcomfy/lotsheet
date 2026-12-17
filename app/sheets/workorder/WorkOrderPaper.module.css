@@ -12,8 +12,8 @@
 }
 
 .document[data-preview="true"] { display: block; }
-.employee { width: 8.5in; min-height: 11in; margin: 0 auto 14px; padding: 0.3in 0.5in 0.5in; }
-.brand { margin: 0.08in 0 18px 0.38in; break-inside: avoid; break-after: avoid; }
+.employee { width: 8.5in; min-height: 11in; margin: 0 auto 14px; padding: .3in .5in .5in; }
+.brand { margin: .08in 0 18px .36in; break-inside: avoid; break-after: avoid; }
 .brand img { display: block; width: 120px; height: auto; filter: grayscale(1) brightness(0); }
 .brandRule { width: 126px; border-top: 3px solid #000; margin: 6px 0 8px; }
 .brand h1 { margin: 0; font: 600 24px/1.08 Arial, Helvetica, sans-serif; }
@@ -32,7 +32,7 @@
 .badge > div { width: 58%; min-height: 28px; padding: 2px 7px; white-space: pre-wrap; }
 .badge > div + div { width: 42%; border-left: 0.5pt solid #000; }
 .badge strong { margin-right: 8px; font-size: 15px; font-weight: 700; }
-.table .completion { padding: 14px 0 26px 40px; border: none; font-size: 16px; }
+.table .completion { padding: 14px 0 30px 36px; border: none; font-size: 16px; }
 .parts th { height: 34px; }
 .parts tbody td { height: 46px; }
 
@@ -41,15 +41,10 @@
      continuation pages. Page counts come from pagination, not employee count. */
   @page workorder {
     size: letter portrait;
-    margin: 0.3in 0.5in 0.5in;
+    margin: .3in .5in .5in;
     @bottom-left {
       content: "Page " counter(page) " of " counter(pages);
       font: 400 9pt Arial, Helvetica, sans-serif;
-      color: #000;
-    }
-    @bottom-right {
-      content: "Revised 7/7/26";
-      font: 400 7pt Arial, Helvetica, sans-serif;
       color: #000;
     }
   }

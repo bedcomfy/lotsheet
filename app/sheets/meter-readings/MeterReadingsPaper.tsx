@@ -1,4 +1,4 @@
-import { PaperPage, SheetRevision } from "../core";
+import { PaperPage } from "../core";
 import { LETTER_PORTRAIT } from "../core/profiles";
 import type { MeterReadingsData } from "./schema";
 import styles from "./MeterReadingsPaper.module.css";
@@ -181,7 +181,6 @@ export function MeterReadingsPaper({
         </label>
       </section>
 
-      <SheetRevision sheetId="meter-readings" />
     </PaperPage>
   );
 }

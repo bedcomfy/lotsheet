@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
-import { FUEL_COLUMNS } from "../lib/fuelBuses";
+import { buildFuelCopyColumns } from "../sheets/fuel-copy/columns";
+import roster from "../sheets/fuel-copy/RosterPaper.module.css";
 import { openSheetPdf } from "../lib/pdf";
 import { fuelIndicator } from "../lib/grid";
 import { Flag, History, Eraser, FileDown, FileText, ListChecks, MoreHorizontal } from "lucide-react";
@@ -16,7 +17,7 @@ import { useFlags } from "../lib/queries";
 import { useQueryClient } from "@tanstack/react-query";
 import type { FlagEntry, FlagMap } from "../lib/types";
 import { ActionMenu, Button, ConfirmDialog, SplitButton, Toolbar, ToolbarGroup } from "../ui";
-import { PaperViewport, SheetRevision } from "../sheets/core";
+import { PaperViewport } from "../sheets/core";
 import { LETTER_PORTRAIT } from "../sheets/core/profiles";
 import chromeStyles from "./SheetChrome.module.css";
 
@@ -36,26 +37,6 @@ interface FuelData {
   entries: Record<string, FuelEntry>;
 }
 type FuelStringField = "date" | "ns" | "start" | "end";
-
-// The Fuel/DEF list now comes from the master "lane" membership (active + the
-// Fuel/DEF toggle), kept in the sheet's familiar order: the original column
-// order first, then any newly-added lane buses appended. The grid stays at 4
-// columns × 35 rows (the paper layout) unless the lane outgrows it.
-const BASE_ORDER = FUEL_COLUMNS.flat().map(String);
-
-function buildLaneColumns(laneList: string[]) {
-  const laneSet = new Set(laneList);
-  const baseSet = new Set(BASE_ORDER);
-  const ordered = BASE_ORDER.filter((n) => laneSet.has(n));
-  const extras = laneList.filter((n) => !baseSet.has(n));
-  const list = [...ordered, ...extras];
-  const total = list.length;
-  const rows = Math.max(35, Math.ceil((total + 1) / 4));
-  const columns: (string | null)[][] = [[], [], [], []];
-  for (let i = 0; i < total; i++) columns[Math.floor(i / rows)][i % rows] = list[i];
-  for (const c of columns) while (c.length < rows) c.push(null);
-  return { columns, rows, total };
-}
 
 // Read a query param on the client (the headless PDF loads this page at
 // <path>?print=1).
@@ -306,7 +287,7 @@ export default function FuelSheet({
 
   const { laneBuses, ready: busReady } = useBusMaster();
   const laneList = laneBuses();
-  const { columns, rows, total } = buildLaneColumns(laneList);
+  const { columns, rows, total } = buildFuelCopyColumns(laneList);
   const flagsEnabled = !blankMode && (showFlags ?? param("maint") !== "0");
 
   useEffect(() => {
@@ -439,7 +420,7 @@ export default function FuelSheet({
       >
         {lanes.map((lane) => (
           <div
-            className={`sheet fuel-sheet fuel-sheet--service ${flagsEnabled ? "fuel-sheet--flags" : ""}`}
+            className={`${roster.page} sheet fuel-sheet fuel-sheet--service ${flagsEnabled ? "fuel-sheet--flags" : ""}`}
             key={lane ?? "x"}
             data-paper-page=""
             data-paper-profile="letter-portrait"
@@ -459,37 +440,40 @@ export default function FuelSheet({
                 {/* Header row (title + date / shift fields) */}
                 <tr className="fuelt__hdr">
                   {showShiftFields ? (
-                    <td colSpan={12}>
-                      <div className="fuelt__hdrrow">
-                        <span className="fuelt__name">{title}</span>
-                        <span className="fuelt__field fuelt__field--date">
-                          DATE: <span className="fuelt__date"><span className="fuelt__dateval">{displayDate}</span></span>
-                        </span>
-                        {nsField(lane)}
-                        <span className="fuelt__field fuelt__field--time">
-                          START:{" "}
-                          {blankMode ? (
-                            <span className="fuelt__hin fuelt__hin--line" />
-                          ) : (
-                            <input className="fuelt__hin fuelt__hin--line" value={data.start} onChange={(e) => setField("start", e.target.value)} />
-                          )}
-                        </span>
-                        <span className="fuelt__field fuelt__field--time">
-                          END:{" "}
-                          {blankMode ? (
-                            <span className="fuelt__hin fuelt__hin--line" />
-                          ) : (
-                            <input className="fuelt__hin fuelt__hin--line" value={data.end} onChange={(e) => setField("end", e.target.value)} />
-                          )}
-                        </span>
-                      </div>
-                    </td>
+                    <>
+                      <td colSpan={3}>
+                        <div className={roster.laneTitle}><span>{title}</span>{nsField(lane)}</div>
+                      </td>
+                      <td colSpan={9}>
+                        <div className={roster.laneFields}>
+                          <span className="fuelt__field fuelt__field--date">
+                            DATE: <span className="fuelt__date"><span className="fuelt__dateval">{displayDate}</span></span>
+                          </span>
+                          <span className="fuelt__field fuelt__field--time">
+                            START:{" "}
+                            {blankMode ? (
+                              <span className="fuelt__hin fuelt__hin--line" />
+                            ) : (
+                              <input className="fuelt__hin fuelt__hin--line" value={data.start} onChange={(e) => setField("start", e.target.value)} />
+                            )}
+                          </span>
+                          <span className="fuelt__field fuelt__field--time">
+                            END:{" "}
+                            {blankMode ? (
+                              <span className="fuelt__hin fuelt__hin--line" />
+                            ) : (
+                              <input className="fuelt__hin fuelt__hin--line" value={data.end} onChange={(e) => setField("end", e.target.value)} />
+                            )}
+                          </span>
+                        </div>
+                      </td>
+                    </>
                   ) : (
                     <>
-                      <td colSpan={6}>
+                      <td colSpan={3}>
                         <span className="fuelt__name">{title}</span>
                       </td>
-                      <td colSpan={6}>
+                      <td colSpan={9}>
                         DATE: <span className="fuelt__date"><span className="fuelt__dateval">{displayDate}</span></span>
                       </td>
                     </>
@@ -507,7 +491,6 @@ export default function FuelSheet({
                 ))}
               </tbody>
             </table>
-            <SheetRevision sheetId={storageKey === "def" ? "def" : "fuel"} />
           </div>
         ))}
       </PaperViewport>

@@ -607,26 +607,27 @@ test("print mode excludes application chrome", async ({ page }) => {
   ).toHaveCount(0);
 });
 
-test("Work Order print content stays inside its Letter page", async ({
-  page,
-}) => {
+test("Work Order print content stays inside its Letter page", async ({ page }) => {
+  await page.route("**/api/state/workorder", route => route.fulfill({ json: { value: null } }));
   await page.emulateMedia({ media: "print" });
   await page.goto("/workorder?print=1&blank=1");
   await expect(page.locator("#print-ready")).toBeAttached();
   const geometry = await page.evaluate(() => {
-    const sheet = document.querySelector(".wo-sheet");
-    const viewport = document.querySelector("[data-paper-viewport]");
-    if (!sheet || !viewport) return null;
-    const sheetRect = sheet.getBoundingClientRect();
-    const viewportRect = viewport.getBoundingClientRect();
+    const form = document.querySelector("[data-workorder-paper] article");
+    if (!form) return null;
+    const bounds = form.getBoundingClientRect();
     return {
-      topDelta: sheetRect.top - viewportRect.top,
-      display: getComputedStyle(sheet).display,
+      operations: form.querySelectorAll('table[aria-label="Operations"] tbody tr').length,
+      parts: form.querySelectorAll("[data-part]").length,
+      widthOverflow: form.scrollWidth - bounds.width,
+      height: bounds.height,
     };
   });
   expect(geometry).not.toBeNull();
-  expect(Math.abs(geometry!.topDelta)).toBeLessThan(1);
-  expect(geometry!.display).toBe("flow-root");
+  expect(geometry!.operations).toBeGreaterThanOrEqual(5);
+  expect(geometry!.parts).toBeGreaterThanOrEqual(5);
+  expect(geometry!.widthOverflow).toBeLessThanOrEqual(1);
+  expect(geometry!.height).toBeLessThanOrEqual((11 - 0.8) * 96);
 });
 
 test("registered sheet previews retain their physical paper geometry", async ({
@@ -931,24 +932,11 @@ test("Farebox records probe serials and structured issue choices", async ({
   await expect(page.getByText("Coin Offline / Bill Feed")).toHaveCount(0);
 });
 
-test("printable sheets expose consistent structural revision marks", async ({
-  page,
-}) => {
-  for (const fixture of [
-    { path: "/?print=1&blank=1", sheetId: "lot", revision: "7/15/26" },
-    { path: "/fuel?print=1&blank=1", sheetId: "fuel", revision: "8/12/26" },
-    { path: "/def?print=1&blank=1", sheetId: "def", revision: "8/12/26" },
-    { path: "/farebox?print=1&blank=1", sheetId: "farebox", revision: "8/20/26" },
-    { path: "/service/summary?print=1", sheetId: "service-summary", revision: "8/12/26" },
-    { path: "/turnover?print=1", sheetId: "turnover", revision: "8/12/26" },
-    { path: "/workorder?print=1&blank=1", sheetId: "workorder", revision: "7/7/26" },
-    { path: "/interior-cleaning?print=1&blank=1", sheetId: "interior-cleaning", revision: "8/20/26" },
-    { path: "/meter-readings?print=1&blank=1", sheetId: "meter-readings", revision: "8/20/26" },
-    { path: "/bus-errors?print=1&blank=1", sheetId: "bus-errors", revision: "8/20/26" },
-  ]) {
-    await page.goto(fixture.path);
-    const mark = page.locator(`[data-sheet-revision="${fixture.sheetId}"]`).first();
-    await expect(mark).toHaveText(`Revised ${fixture.revision}`);
+test("workbook forms omit revision marks", async ({ page }) => {
+  for (const path of ["/", "/fuel", "/def", "/turnover", "/workorder", "/custom-sheet", "/monthly-cleaning", "/interior-cleaning", "/meter-readings", "/bus-errors"]) {
+    await page.goto(`${path}?print=1&blank=1`);
+    await page.locator("#print-ready").waitFor({ state: "attached" });
+    await expect(page.locator("[data-sheet-revision]")).toHaveCount(0);
   }
 });
 

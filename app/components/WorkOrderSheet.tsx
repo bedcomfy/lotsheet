@@ -12,7 +12,7 @@ import WorkOrderObjectCode from "./WorkOrderObjectCode";
 import { OBJECT_CODES } from "../lib/objectCodes";
 import { formatTenths } from "../lib/pmMileage";
 import { useBusMaster } from "./BusMasterProvider";
-import { PaperViewport, SheetRevision } from "../sheets/core";
+import { PaperViewport } from "../sheets/core";
 import { LETTER_PORTRAIT } from "../sheets/core/profiles";
 import chromeStyles from "./SheetChrome.module.css";
 import workOrderChromeStyles from "./WorkOrderChrome.module.css";
@@ -636,7 +636,6 @@ export default function WorkOrderSheet() {
         </table>
 
         <div className="wo-pagefoot">Employee sheet {index + 1} of {data.employees.length}</div>
-        <SheetRevision sheetId="workorder" />
       </div>
     );
   }

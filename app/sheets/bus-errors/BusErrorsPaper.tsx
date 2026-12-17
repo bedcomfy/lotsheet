@@ -1,4 +1,4 @@
-import { PaperPage, SheetRevision } from "../core";
+import { PaperPage } from "../core";
 import { LETTER_PORTRAIT } from "../core/profiles";
 import {
   BUS_ERROR_ROW_COUNT,
@@ -58,7 +58,7 @@ export function BusErrorsPaper({ data, onChange }: BusErrorsPaperProps) {
             <td className={styles.blackedOut} aria-label="Bus being fueled" />
             <th>Fuel</th>
             <th>Oil</th>
-            <th>Discriptions of Error</th>
+            <th>Descriptions of Error</th>
             <th>Servicer</th>
           </tr>
         </thead>
@@ -85,7 +85,6 @@ export function BusErrorsPaper({ data, onChange }: BusErrorsPaperProps) {
         </tbody>
       </table>
 
-      <SheetRevision sheetId="bus-errors" />
     </PaperPage>
   );
 }

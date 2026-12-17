@@ -28,7 +28,7 @@ describe("monthly bus cleaning sheet", () => {
 
   it("uses the fuel sheet's established order before appending new lane buses", () => {
     const result = buildMonthlyCleaningColumns(["25540", "6378", "2771", "2770", "6510"]);
-    expect(result.columns.flat().filter(Boolean)).toEqual(["2770", "2771", "6510", "6378", "25540"]);
+    expect(result.columns.flat().filter(Boolean)).toEqual(["6510", "6378", "25540", "2771", "2770"]);
     expect(result.rows).toBe(35);
   });
 });

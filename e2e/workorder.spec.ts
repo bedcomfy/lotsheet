@@ -33,14 +33,14 @@ async function inspectPdf(bytes: Buffer, name: string) {
     const items = (await paper.getTextContent()).items.filter((item) => "str" in item);
     const text = items.map((item) => item.str).join(" ").replace(/-\s+/g, "-");
     expect(text).toContain(`Page ${i} of ${pdf.numPages}`);
-    expect(text).toContain("Revised 7/7/26");
+    expect(text).not.toContain("Revised");
     expect(text).not.toContain("Work Order:");
     expect(text).not.toContain("Vehicle:");
     expect(text).not.toContain("Employee:");
     // Footer lives in the page margin, outside all form content. Catch the old
     // fixed-height clipping and any wrapping that escapes the page's sides.
     for (const item of items.filter((item) => item.str.trim())) {
-      const isFooter = item.str.startsWith("Page ") || item.str.startsWith("Revised ");
+      const isFooter = item.str.startsWith("Page ");
       expect(item.transform[4], item.str).toBeGreaterThanOrEqual(35);
       expect(item.transform[4] + item.width, item.str).toBeLessThanOrEqual(577);
       if (!isFooter) {

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import type { CSSProperties } from "react";
 import {
   DndContext,
@@ -31,7 +32,6 @@ import { sanitizeBus } from "../lib/buses";
 import { useBusMaster } from "./BusMasterProvider";
 import dynamic from "next/dynamic";
 import { GridCell, FrontCell, BackLotBox } from "./LotGridCells";
-import { SheetRevision } from "../sheets/core";
 import CellEditor from "./CellEditor";
 import ManagerPanel from "./ManagerPanelLazy";
 import type { BusWorkspaceStatus } from "./ManagerPanel";
@@ -215,10 +215,11 @@ export default function LotSheet() {
   }, [loaded, printMode]);
 
   useEffect(() => {
-    const before = () => {
+    // The browser snapshots synchronously, including Ctrl+P from a field.
+    const before = () => flushSync(() => {
       setPrintedAt(printStamp());
       setNativePrinting(true);
-    };
+    });
     const after = () => setNativePrinting(false);
     window.addEventListener("beforeprint", before);
     window.addEventListener("afterprint", after);
@@ -1567,7 +1568,7 @@ export default function LotSheet() {
                   inputMode="numeric"
                 />
               </div>
-              <div className="head__title">LOT SHEET</div>
+              <div className="head__title">PNW LOT SHEET</div>
               <div className="head__field head__date">
                 <label>DATE:</label>
                 <DatePickerField
@@ -1653,14 +1654,13 @@ export default function LotSheet() {
               <div key={`e${i}`} className="eastlot__cell" />
             ))}
           </div>
-          <SheetRevision sheetId="lot" />
         </div>
 
         {!blankPrintMode && (
           <>
             {/* Back of the sheet — ordered lot lists, printed on page 2 */}
             <div
-              className="back-sheet"
+              className={`back-sheet${flagSummary.length || LOTS.some(lot => lotList(lot.key).length) ? "" : " no-print"}`}
               data-paper-page=""
               data-paper-profile="letter-portrait"
               data-sheet-id="lot"
@@ -1719,7 +1719,6 @@ export default function LotSheet() {
                   ))}
                 </div>
               )}
-              <SheetRevision sheetId="lot" />
             </div>
           </>
         )}

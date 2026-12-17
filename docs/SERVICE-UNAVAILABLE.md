@@ -1,16 +1,16 @@
 # SheetCrate production — 2026-12-16
 
-[sheetcrate.vercel.app](https://sheetcrate.vercel.app) points to the sign-in protected production deployment of `sheetcrate-review`. Despite the project name, this is the live site. It runs the last full app revision `8a49046` (0.58.0). Its production-only `DATABASE_URL` connects to the original Neon database. Edits affect the shared records. Only preview deployments use temporary in-memory storage.
+[sheetcrate.vercel.app](https://sheetcrate.vercel.app) points to the sign-in protected production deployment of `sheetcrate-review`. Despite the project name, this is the live site. Its production-only `DATABASE_URL` connects to the original Neon database. Edits affect the shared records. Only preview deployments use temporary in-memory storage.
 
 The [Saved Northwest catalog](https://sheetcrate.vercel.app/fusion/parts) reads the stored NWD parts and locations without logging into Oracle. Live stock, charge history and refreshing the snapshot require a separate Oracle connection.
 
-Keep `lotsheet.vercel.app` on the separate unavailable notice. The original application project, now named `sheetcrate`, remains paused. The root `vercel.json` still publishes only the notice. For future app updates, explicitly target `sheetcrate-review` with an app build, check the SheetCrate alias and verify both URLs.
+Keep `lotsheet.vercel.app` on the separate unavailable notice. The original application project, now named `sheetcrate`, remains paused. This branch builds Next.js with automatic Git deployments disabled. Explicitly deploy the tested application to `sheetcrate-review`, check the SheetCrate alias and verify both URLs. The old static deployment configuration is preserved in [deployment/unavailable.json](../deployment/unavailable.json) for use as the notice project’s `vercel.json`.
 
 The [SheetCrate artwork and palette](../brand/sheetcrate/README.md) are archived separately from the running app.
 
 # Unavailable notice — 2026-11-19
 
-The public Vercel addresses serve only `unavailable/index.html`:
+The old public Vercel addresses serve only `unavailable/index.html`:
 
 > Unable to connect
 >
@@ -28,7 +28,7 @@ The public Vercel addresses serve only `unavailable/index.html`:
 - The catch-all route returns HTTP 503 and the same HTML for page, API, asset, and unknown paths. Vercel can return an empty 204 to static OPTIONS requests. There is no application handler behind either response.
 - The notice has no links, forms, scripts, fonts, images, analytics, database access, or AI calls. Its Content Security Policy prevents external resources and browser connections. Responses are not cached.
 
-Application source remains in this repository for restoration. The root `vercel.json` disables automatic Git deployments and limits a deliberate new deployment of this revision to the notice directory. It does not rewrite old branches or historical deployments; the original project's pause and firewall block must remain in place.
+Application source remains in this repository for restoration. At the shutdown revision `2c6589f`, the root `vercel.json` disabled automatic Git deployments and limited the deployment to the notice directory. It does not rewrite old branches or historical deployments; the original project's pause and firewall block must remain in place.
 
 ## Verification
 

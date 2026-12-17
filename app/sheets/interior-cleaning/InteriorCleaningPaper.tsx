@@ -1,4 +1,4 @@
-import { PaperPage, SheetRevision } from "../core";
+import { PaperPage } from "../core";
 import { LETTER_PORTRAIT } from "../core/profiles";
 import {
   DRIVER_AREA_TASKS,
@@ -162,7 +162,6 @@ export function InteriorCleaningPaper({
         ))}
       </section>
 
-      <SheetRevision sheetId="interior-cleaning" />
     </PaperPage>
   );
 }

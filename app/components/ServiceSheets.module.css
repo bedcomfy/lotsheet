@@ -41,7 +41,11 @@
   .page {
     display: block;
     max-width: none;
+    overflow: visible;
     padding: 0;
     background: white;
   }
+  .preview { display: block; }
+  .preview > * + * { break-before: page; }
+  .preview :global([data-sheet-id="def"] + [data-sheet-id="def"]) { margin-top: 0; }
 }

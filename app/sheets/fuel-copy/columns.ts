@@ -1,12 +1,13 @@
 import { FUEL_COLUMNS } from "../../lib/fuelBuses";
 
-// Keep this copy in the same order and geometry as FuelSheet.buildLaneColumns.
-// FuelSheet itself stays unchanged; the copies use the same live lane roster.
-const BASE_ORDER = FUEL_COLUMNS.flat().map(String);
+// The workbook places hybrids between the coaches and the 6700s.
+const BASE_ORDER = FUEL_COLUMNS.flat().flatMap(bus => bus === "6701"
+  ? [...Array.from({ length: 10 }, (_, i) => String(25538 + i)), bus]
+  : [bus]);
+const baseSet = new Set(BASE_ORDER);
 
 export function buildFuelCopyColumns(busNumbers: string[]) {
   const laneSet = new Set(busNumbers);
-  const baseSet = new Set(BASE_ORDER);
   const list = [
     ...BASE_ORDER.filter((bus) => laneSet.has(bus)),
     ...busNumbers.filter((bus) => !baseSet.has(bus)),

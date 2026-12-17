@@ -1,5 +1,4 @@
-/* Copy of the existing Fuel sheet's paper rules, scoped to these two forms.
-   Keep the original Fuel sheet and the legacy print cascade untouched. */
+/* Common page and grid measurements live in RosterPaper.module.css. */
 .page {
   box-sizing: border-box;
   position: relative;
@@ -11,7 +10,6 @@
   height: 11in;
   min-height: 11in;
   margin: 0 auto;
-  padding: 0.3375in;
   color: #111;
   background: #fff;
   box-shadow: 0 1px 6px rgb(0 0 0 / 12%);
@@ -43,8 +41,7 @@
   table-layout: fixed;
 }
 
-.busColumn { width: calc(8.333333% + 6px); }
-.entryColumn { width: calc(8.333333% - 3px); }
+.busColumn, .entryColumn { width: calc(100% / 12); }
 
 .table td {
   height: auto;
@@ -66,7 +63,6 @@
   text-align: left;
 }
 
-.header td:first-child { padding-left: 22px; }
 .title { font-size: 19px; line-height: 1; letter-spacing: 0.03em; }
 .titleLine {
   display: block;
@@ -79,7 +75,7 @@
 .header td.centeredHeader { padding-left: 6px; }
 .headerLayout {
   display: grid;
-  grid-template-columns: 104px minmax(0, 1fr) 104px;
+  grid-template-columns: 1fr minmax(0, 10fr) 1fr;
   height: 27.2px;
   align-items: center;
   column-gap: 8px;
@@ -93,8 +89,6 @@
   white-space: nowrap;
 }
 .singleLineTitle { display: inline-block; width: max-content; white-space: nowrap; }
-.headerLayout [data-sheet-date] { grid-column: 3; justify-self: end; font-size: 12px; white-space: nowrap; }
-.headerLayout .date { min-width: 64px; font-size: 12px; }
 
 .date {
   display: inline-block;
@@ -128,11 +122,10 @@
   text-align: center;
 }
 .input:focus-visible { outline: 2px solid var(--ui-accent, #2563eb); outline-offset: -2px; }
-.table .total { padding-right: 4px; text-align: right; }
+.table .total { padding: 0; text-align: center; }
 
 @media print {
   .page { min-width: 0; max-width: none; width: 100%; height: 100vh; overflow: hidden; box-shadow: none; }
-  .header td { padding-bottom: 8px; }
   .input:focus-visible { outline: none; }
   .page, .page * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }

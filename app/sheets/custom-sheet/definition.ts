@@ -14,5 +14,5 @@ export const customSheetDefinition: SheetDefinition<CustomSheetData> = {
   variants: ["current", "blank"],
   createBlank: createBlankCustomSheet,
   validate: (value) => value ? customSheetSchema.parse(value) : createBlankCustomSheet(),
-  description: "A fuel-sized checklist with an editable heading and date, and blank OK / N / R boxes for handwriting.",
+  description: "A fuel-sized checklist with an editable heading, and blank OK / N / R boxes for handwriting.",
 };

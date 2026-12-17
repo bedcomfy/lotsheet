@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, userEvent, within } from "storybook/test";
-import { FUEL_COLUMNS } from "../lib/fuelBuses";
+import { busHelpers } from "../lib/buses";
 import { PaperViewport } from "../sheets/core";
 import { LETTER_PORTRAIT } from "../sheets/core/profiles";
 import { CustomSheetPaper } from "../sheets/custom-sheet/CustomSheetPaper";
@@ -17,7 +17,7 @@ function CustomSheetExample({ blank = false, longHeader = false, phone = false }
   const content = <>
     {!blank && <TextField label="Sheet header" value={data.header} onChange={(header) => setData({ ...data, header })} />}
     <PaperViewport profile={LETTER_PORTRAIT} mobileViewer label="Custom Sheet paper preview">
-      <CustomSheetPaper data={data} busNumbers={FUEL_COLUMNS.flat()} blank={blank} />
+      <CustomSheetPaper data={data} busNumbers={busHelpers().cleaningBuses()} blank={blank} />
     </PaperViewport>
   </>;
   return <main className={styles.canvas}>
@@ -42,9 +42,9 @@ export const Typical: Story = {
     await expect(canvasElement.querySelector("[data-sheet-title]")).toHaveTextContent("November checks");
     const paper = canvasElement.querySelector('[data-sheet-id="custom-sheet"]')!.getBoundingClientRect();
     const title = canvasElement.querySelector("[data-sheet-title]")!.getBoundingClientRect();
-    const date = canvasElement.querySelector("[data-sheet-date]")!.getBoundingClientRect();
+    await expect(canvasElement.querySelector("[data-sheet-date]")).toBeNull();
     await expect(Math.abs((title.left + title.right) / 2 - (paper.left + paper.right) / 2)).toBeLessThan(1);
-    await expect(date.left).toBeGreaterThan(title.right);
+    await expect(canvas.getByText("Total: 127")).toBeInTheDocument();
     await expect(canvasElement.querySelector('[data-sheet-id="custom-sheet"] input')).toBeNull();
   },
 };

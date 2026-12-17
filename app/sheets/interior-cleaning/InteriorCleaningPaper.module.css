@@ -1,5 +1,5 @@
 .page {
-  padding: 0.5in 0.8in 0.38in;
+  padding: .46in .79in .35in;
   font-family: Arial, Helvetica, sans-serif;
   font-size: 16px;
   font-weight: 400;
@@ -17,7 +17,7 @@
 .header {
   display: grid;
   justify-items: center;
-  gap: 0.12in;
+  gap: .11in;
   margin: 0 0 0.5in;
   font-size: 16px;
   font-weight: 400;
@@ -120,7 +120,7 @@
 
 .task {
   display: grid;
-  min-height: 0.48in;
+  min-height: .482in;
   align-content: start;
 }
 
@@ -144,7 +144,7 @@
 .foreman {
   display: flex;
   justify-content: flex-end;
-  margin: 0.16in 0;
+  margin: .16in 0 .13in;
 }
 
 .foreman input {
@@ -169,6 +169,6 @@
 
 @media print {
   .page {
-    padding: 0.5in 0.8in 0.38in;
+    padding: .46in .79in .35in;
   }
 }

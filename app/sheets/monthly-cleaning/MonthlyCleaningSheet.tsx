@@ -33,10 +33,10 @@ export default function MonthlyCleaningSheet({
   onReady,
   onRegisterFlush,
 }: MonthlyCleaningSheetProps) {
-  const { laneBuses, ready: busMasterReady } = useBusMaster();
+  const { cleaningBuses, ready: busMasterReady } = useBusMaster();
   const { data: flags = {}, isFetched: flagsReady } = useFlags();
   const [sheetReady, setSheetReady] = useState(false);
-  const busNumbers = laneBuses();
+  const busNumbers = cleaningBuses();
   const ready = sheetReady && busMasterReady && flagsReady;
 
   useEffect(() => {

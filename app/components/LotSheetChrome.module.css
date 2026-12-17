@@ -232,6 +232,13 @@
 }
 
 @media print {
+  .page [data-sheet-id="lot"][data-page-number="1"] {
+    height: 11in;
+    width: 8.5in;
+    padding: .31in .33in;
+    break-inside: avoid;
+  }
+  .page [data-sheet-id="lot"] input:focus { outline: none; }
   .page {
     min-height: 0;
     padding: 0;
