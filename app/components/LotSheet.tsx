@@ -1571,11 +1571,11 @@ export default function LotSheet() {
               <div className="head__title">PNW LOT SHEET</div>
               <div className="head__field head__date">
                 <label>DATE:</label>
-                <DatePickerField
+                {!blankPrintMode && <DatePickerField
                   value={headerDate}
                   onValueChange={(value) => setField("date", value)}
                   ariaLabel="Lot Sheet date"
-                />
+                />}
               </div>
             </div>
           </div>

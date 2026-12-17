@@ -44,3 +44,11 @@ test("native print selects the workbook paper and excludes application controls"
     }
   }
 });
+
+test("the blank lot form leaves a clean date box for handwriting", async ({ page }) => {
+  await page.goto("/?print=1&blank=1");
+  await page.locator("#print-ready").waitFor({ state: "attached" });
+  await expect(page.locator(".head__date")).toHaveText("DATE:");
+  await expect(page.locator(".head__date input")).toHaveCount(0);
+  await expect(page.locator(".back-sheet")).toHaveCount(0);
+});

@@ -37,7 +37,7 @@ export const SHEET_DEFINITIONS = [
     path: "/",
     stateKey: "current",
     dataVersion: 1,
-    renderVersion: 36,
+    renderVersion: 37,
     paper: LETTER_PORTRAIT,
     expectedPages: { min: 1, max: 4 },
     variants: ["current", "blank", "flags"],

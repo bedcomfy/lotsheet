@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.59.1 - 2026-12-16
+
+- Leave the blank Lot Sheet date box empty for handwriting. Keep the date picker on the working sheet.
+- Keep a separate page per print job in the serverless browser's default context.
+
 ## 0.59.0 - 2026-12-16
 
 - Match the Northwest workbook forms and roster order. Fuel and DEF have 117 buses. Monthly Cleaning and Custom include the ten hybrids for 127. Add 6732 to the fleet and keep the Custom heading undated.

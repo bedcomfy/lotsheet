@@ -294,11 +294,12 @@ async function renderPdf(
   // couple of times with a short backoff so a cold print doesn't just error out.
   let lastErr: unknown;
   for (let attempt = 0; attempt < 3; attempt++) {
-    let context: any;
+    let page: any;
     try {
       const browser = await getBrowser();
-      context = await browser.createBrowserContext();
-      const page = await context.newPage();
+      // The serverless Chromium build runs in single-process mode. It can
+      // open separate pages but crashes when creating a second context.
+      page = await browser.newPage();
       const snapshotResponses = printSnapshotResponses(path, snapshot);
       await page.setRequestInterception(true);
       page.on("request", (request: any) => {
@@ -368,7 +369,7 @@ async function renderPdf(
       await new Promise((r) => setTimeout(r, 500 * (attempt + 1)));
     } finally {
       try {
-        await context?.close();
+        await page?.close();
       } catch {}
     }
   }
