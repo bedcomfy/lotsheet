@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.58.3 - 2026-12-16
+
+- Document the protected SheetCrate deployment's connection to the original database, including the shared sheets and saved Northwest parts catalog. Keep temporary storage limited to previews and the former Lotsheet address on its unavailable notice.
+
 ## 0.58.2 - 2026-12-16
 
 - Archive the original SheetCrate icon, wordmark, combined logo and [four-color palette](brand/sheetcrate/README.md) for future design work. The current app and printed sheets keep their existing appearance.

@@ -1,8 +1,10 @@
-# SheetCrate review — 2026-12-16
+# SheetCrate production — 2026-12-16
 
-[sheetcrate.vercel.app](https://sheetcrate.vercel.app) points to the sign-in protected `sheetcrate-review` project. It runs the last full app revision `8a49046` (0.58.0) with its built-in roster and temporary in-memory storage. Review edits can disappear between requests. The review project has no production database connection or integration credentials.
+[sheetcrate.vercel.app](https://sheetcrate.vercel.app) points to the sign-in protected production deployment of `sheetcrate-review`. Despite the project name, this is the live site. It runs the last full app revision `8a49046` (0.58.0). Its production-only `DATABASE_URL` connects to the original Neon database. Edits affect the shared records. Only preview deployments use temporary in-memory storage.
 
-Keep `lotsheet.vercel.app` on the separate unavailable notice. The original application project, now named `sheetcrate`, remains paused. The root `vercel.json` still publishes only the notice. For future app updates, explicitly target the review project with an app build and recheck both URLs.
+The [Saved Northwest catalog](https://sheetcrate.vercel.app/fusion/parts) reads the stored NWD parts and locations without logging into Oracle. Live stock, charge history and refreshing the snapshot require a separate Oracle connection.
+
+Keep `lotsheet.vercel.app` on the separate unavailable notice. The original application project, now named `sheetcrate`, remains paused. The root `vercel.json` still publishes only the notice. For future app updates, explicitly target `sheetcrate-review` with an app build, check the SheetCrate alias and verify both URLs.
 
 The [SheetCrate artwork and palette](../brand/sheetcrate/README.md) are archived separately from the running app.
 
